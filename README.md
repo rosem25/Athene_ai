@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Athene AI — Take-Home Assessment
 
-## Getting Started
+A Next.js 14 app built as part of the Athene AI engineering assessment. The task was to implement two core mechanics that reflect how the product actually works under the hood.
 
-First, run the development server:
+## What I built
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### Task 1 — RAG Document Chunker (Backend API)
+
+A POST endpoint at `/api/process-document` that takes a raw document string and splits it into overlapping chunks, simulating how a RAG pipeline would prepare text before embedding it into a vector database.
+
+The chunking logic splits the text into roughly 50-word chunks with a 10-word overlap between each one. The overlap is intentional — it makes sure a sentence that falls at the boundary of two chunks isn't completely lost in either one. Each chunk is then saved to a simulated database with a 1-second delay per chunk using `setTimeout`.
+
+**Request**
+```json
+POST /api/process-document
+{ "documentText": "your text here..." }
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**Response**
+```json
+{
+  "totalChunks": 7,
+  "chunks": ["chunk one...", "chunk two...", "..."]
+}
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Task 2 — HITL Approval Card (Frontend)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+A React client component (`PendingActionCard.tsx`) that simulates the human-in-the-loop email approval flow. When Athene AI drafts an email, it doesn't send it automatically — it surfaces a card for the user to review and approve first.
 
-## Learn More
+The card has three states: `pending`, `sending`, and `approved`. The email fields (To, Subject, Body) are fully editable before approval. Once you hit Approve, the fields lock, a 2-second send is simulated, and the card turns green. There's also a Reset button to start over.
 
-To learn more about Next.js, take a look at the following resources:
+## Tech stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Next.js 14 (App Router)
+- TypeScript
+- Tailwind CSS
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Running locally
 
-## Deploy on Vercel
+```bash
+npm install
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Open `http://localhost:3000`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+No API keys or environment variables needed — everything is mocked with `setTimeout`.
